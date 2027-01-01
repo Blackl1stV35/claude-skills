@@ -7,7 +7,7 @@ An ongoing storage of [Claude Code](https://claude.com/claude-code) skills, adde
 | Skill | What it's for | Status |
 |---|---|---|
 | [`prado-afml-modelling/`](prado-afml-modelling) | Disciplined financial/time-series ML modelling — triple-barrier labeling, purged/embargoed cross-validation, backtest-overfitting controls (CPCV, PSR/DSR), bet sizing, hierarchical risk parity. Distilled from Marcos López de Prado, *Advances in Financial Machine Learning*. | Ready |
-| `stochastic-calculus-shreve/` | Derivatives-pricing theory — risk-neutral pricing, Itô calculus, Black-Scholes-Merton, exotic/American options, term-structure models. Distilled from Steven Shreve, *Stochastic Calculus for Finance II*. | In progress |
+| [`stochastic-calculus-shreve/`](stochastic-calculus-shreve) | Derivatives-pricing theory — risk-neutral pricing, Itô calculus, Black-Scholes-Merton, exotic/American options, term-structure models. Distilled from Steven Shreve, *Stochastic Calculus for Finance II*. | Ready |
 
 More skills get added as new rows here, with no fixed theme.
 
