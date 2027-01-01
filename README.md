@@ -8,7 +8,7 @@ An ongoing storage of [Claude Code](https://claude.com/claude-code) skills, adde
 |---|---|---|
 | [`prado-afml-modelling/`](prado-afml-modelling) | Disciplined financial/time-series ML modelling — triple-barrier labeling, purged/embargoed cross-validation, backtest-overfitting controls (CPCV, PSR/DSR), bet sizing, hierarchical risk parity, correlation denoising/detoning, nested clustered optimization. Distilled from Marcos López de Prado, *Advances in Financial Machine Learning* and *Machine Learning for Asset Managers*. | Ready |
 | [`stochastic-calculus-shreve/`](stochastic-calculus-shreve) | Derivatives-pricing theory — risk-neutral pricing, Itô calculus, Black-Scholes-Merton, exotic/American options, term-structure models. Distilled from Steven Shreve, *Stochastic Calculus for Finance II*. | Ready |
-| [`financial-signal-processing-akansu/`](financial-signal-processing-akansu) | Sparse/regularized portfolio construction, mean-reverting basket selection, quantile/CVaR risk measures, AR(1) eigenportfolios, statistical dependence measures, jump-diffusion option pricing. Distilled from Akansu, Kulkarni & Malioutov (eds.), *Financial Signal Processing and Machine Learning*. | Ready |
+| [`financial-signal-processing-akansu/`](financial-signal-processing-akansu) | Sparse/regularized portfolio construction, mean-reverting basket selection, high-dimensional covariance estimation, quantile/CVaR risk measures, AR(1) eigenportfolios, statistical dependence measures, stochastic-volatility option-pricing asymptotics, correlated Poisson processes. Distilled from Akansu, Kulkarni & Malioutov (eds.), *Financial Signal Processing and Machine Learning*. | Ready |
 
 More skills get added as new rows here, with no fixed theme.
 
