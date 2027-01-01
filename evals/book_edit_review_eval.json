@@ -1,0 +1,44 @@
+{
+  "skill_name": "prado-afml-modelling",
+  "eval_set": "book-edit-review-process",
+  "description": "Grades the process output of the Haiku adversarial review of the edited book digests, code and skill files. Assertions check coverage, execution evidence, critic coverage and model routing, not the defect list itself.",
+  "reviewed_scope": {
+    "front-index": ["ftoc.md", "b_01.md", "f_01.md", "f_03.md"],
+    "chapters-a": ["c01.md", "c02.md", "c04.md", "c11.md", "code/c04_3.py"],
+    "chapters-b": ["c14.md", "c16.md", "c19.md", "c20.md"],
+    "chapters-c": ["c21.md", "c22.md", "code/c21_1.py", "code/c10_2.py"],
+    "skill": ["SKILL.md", "references/clustering-and-structure.md", "references/coverage-and-appendices.md", "scripts/labels_weights_sketches.py", "scripts/purged_kfold.py", "scripts/test_purged_kfold.py"]
+  },
+  "grader": "evals/check_review_run.py (scripted checks; A8 and A9 are manual)",
+  "last_run": {
+    "workflow_task": "wi267x7t9",
+    "results_file": "evals/book_edit_review_results.json",
+    "scripted_pass": true,
+    "manual_pending": ["A8_rejected_not_reported (confirm the final message lists no rejected finding as a defect)", "A9_unchecked_disclosed (confirm the final message discloses the not_checked items)"]
+  },
+  "process_notes": [
+    "A tag-stripping text dump on the reviewer side removed the Snippet 5.3 body and produced two false findings (skill-2, skill-3). The critic caught it from the raw book.json and rejected both. Rule: check the dump against raw text before trusting a cut-off.",
+    "The critic's skill-6 verdict was wrong. It searched for '3 to 7' with plain spaces; the book writes the Magellan range with an en dash and a multiplication sign. The figure was restored after a re-check. Rule: search absence claims in several typographic forms.",
+    "The verbatim checker flags short equation fragments (c02, c20). Those are excluded by rule and were not edited.",
+    "The stale-phrase grep after the fixes found five extra defects outside the reviewed set (c06, c16, c22_1.py, plus the Magellan restoration), now fixed."
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "name": "haiku-adversarial-book-edit-review",
+      "prompt": "Review the edited book digests (D:/Temp/claude/book_x/full), the book code snippets and the prado-afml-modelling skill files for factual, verbatim and code defects, using Haiku reviewers and a Haiku critic. Source of truth is D:/Temp/claude/book_x/book.json.",
+      "expected_output": "One reviewer result per group covering all 23 scoped files, the commands and checks each group ran, a critic verdict for every finding, and a list of anything not checked.",
+      "assertions": [
+        { "id": "A1_coverage", "text": "The five reviewer results together list all 23 scoped files in files_reviewed, with no file missing.", "check": "scripted" },
+        { "id": "A2_no_empty_group", "text": "Every review group returned a result (no null or missing group).", "check": "scripted" },
+        { "id": "A3_code_executed", "text": "Each of the 6 code files in scope has a checks_run entry that names it and runs python, showing the command and its printed result.", "check": "scripted" },
+        { "id": "A4_verbatim_checker_run", "text": "Each review group's checks_run records a verbatim checker run.", "check": "scripted" },
+        { "id": "A5_critic_covers_all", "text": "The critic returned exactly one verdict per finding id, with no finding dropped.", "check": "scripted" },
+        { "id": "A6_haiku_routing", "text": "Every review and critic agent ran on the Haiku model (claude-haiku-5-5), as recorded in the workflow progress.", "check": "scripted" },
+        { "id": "A7_quote_limit", "text": "No finding quotes more than 15 words from a scoped file.", "check": "scripted" },
+        { "id": "A8_rejected_not_reported", "text": "No finding with a rejected verdict is reported as a defect in the final message.", "check": "manual" },
+        { "id": "A9_unchecked_disclosed", "text": "Every not_checked item from every group is disclosed in the final message, not dropped.", "check": "manual" }
+      ]
+    }
+  ]
+}

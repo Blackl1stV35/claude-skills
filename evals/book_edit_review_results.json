@@ -1,0 +1,69 @@
+{
+  "scripted_pass": true,
+  "checks": {
+    "A2_no_empty_group": {
+      "pass": true,
+      "detail": [
+        "chapters-a",
+        "chapters-b",
+        "chapters-c",
+        "front-index",
+        "skill"
+      ]
+    },
+    "A1_coverage": {
+      "pass": true,
+      "detail": {
+        "scoped_files": 23,
+        "missing": []
+      }
+    },
+    "A3_code_executed": {
+      "pass": true,
+      "detail": []
+    },
+    "A4_verbatim_checker_run": {
+      "pass": true,
+      "detail": []
+    },
+    "A5_critic_covers_all": {
+      "pass": true,
+      "detail": {
+        "findings": 46,
+        "verdicts": 46
+      }
+    },
+    "A6_haiku_routing": {
+      "pass": true,
+      "detail": {
+        "agents": 6,
+        "models": [
+          "claude-haiku-5-5"
+        ]
+      }
+    },
+    "A7_quote_limit": {
+      "pass": true,
+      "detail": []
+    },
+    "A8_rejected_not_reported": {
+      "pass": null,
+      "detail": {
+        "rejected_ids": [
+          "chapters-c-1",
+          "skill-2",
+          "skill-3",
+          "skill-4"
+        ],
+        "manual": "final message must not list these as defects"
+      }
+    },
+    "A9_unchecked_disclosed": {
+      "pass": null,
+      "detail": {
+        "not_checked_items": 49,
+        "manual": "final message must disclose them"
+      }
+    }
+  }
+}
