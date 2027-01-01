@@ -103,6 +103,42 @@ All wording is my own. Facts come from the full-read digests of the front matter
 - Dropping rare labels [c03 3.9]: some classifiers fail on very imbalanced classes, so the book removes labels whose share falls below a minimum (minPct), repeating until two classes remain. The printed code drops only the rarest class on each pass and stops when fewer than three classes remain; `drop_rare` does the same. Record what was removed. The book attributes one scikit-learn failure to plain numpy arrays being used instead of pandas objects, and says it is unlikely to be fixed (issue 8566).
 - Pipeline order from the exercises [c03 Ex 3.1, 3.2]: dollar bars, CUSUM event sampling, a one-day vertical barrier, the triple barrier with equal factors, labels, then removal of rare labels.
 
+### Trend-scanning labels (a second book's method)
+
+A second book, Lopez de Prado's Machine Learning for Asset Managers (MLAM), gives a labeling
+method aimed at regression and trend-following settings, as an alternative to the
+fixed-horizon and triple-barrier methods above [MLAM c5]: for each event start, fit an
+ordinary-least-squares trend (price or log-price against bar index) over several candidate
+look-forward horizons, and pick the horizon whose fitted slope has the largest absolute
+t-value, not the largest slope itself. The label's sign is the sign of that slope, and the
+t-value itself is usable downstream as a sample weight or as a regression target, since it
+reflects how confidently trending (not just how steep) that window was [MLAM c5].
+
+```
+formula_notation:
+t_hat = beta_hat_1 / se(beta_hat_1)      # from the per-horizon OLS fit, maximized over horizons
+```
+
+`[book-only]` -- the horizon-selection-by-largest-t-value rule and the OLS t-statistic formula
+above are read from the text and not independently re-derived or re-run by a script in this
+skill.
+
+The event's end time for purging purposes is the end of the longest scanned window, not the
+end of the winning horizon: a model trained at event-start time could not have known in
+advance which horizon would win, so every bar inside the longest candidate window was used in
+forming that label and must be treated as within the label's span for purged cross-validation
+(gate 3 in SKILL.md), even though the realized label looks forward only as far as the winning
+horizon [MLAM c5].
+
+Caveats carried over from the source material, not re-derived as open questions: the worked
+illustration in the source material had an undefined plotting variable in a diagnostic scatter
+plot, fixed by reading the intended color argument as the t-value series itself; and a
+noiseless, perfectly linear trend produces an infinite t-value (zero standard error), which a
+naive implementation that replaces non-finite t-values with zero would then treat as the
+weakest possible trend rather than the strongest, the opposite of the intended ranking. An
+implementation should guard against this (for instance by treating a non-finite t-value as the
+largest possible magnitude, not as zero) before relying on the ranking.
+
 ## Exercises (subjects only)
 
 - Chapter 1: move from discretionary to quantamental work (1.1); the most important open problem in mathematical finance (1.2); the quant share of hedge fund assets and a top-ten profitability ranking, both external (1.3, 1.4); econometrics against ML (1.5); black-box objections against human judgment (1.6); a Sharpe above 2 in an independent backtest (1.7); conflicts of interest for advisers against algorithms (1.8).
@@ -145,3 +181,13 @@ Added:
 - Smaller additions: the low-frequency note on fundamental data [c02 2.2.1], the cost-model caveat for the ETF trick [c02 2.4.1], the roll-knowledge remark [c01 Q7], the ROC mention [c03 3.7], and the Fama-Blume equivalence as an open check [c02 2.5.2.1].
 - Exercise subjects for chapters 1 to 3, and the known-gaps list.
 - Script `scripts/labels_weights_sketches.py` (as_of_join, tick_rule, cusum_events, first_touch, drop_rare, zero_share_fixed_tau). Its checks pass under `python -I -X utf8`.
+
+## Revision 2027-01-01
+
+Source: Machine Learning for Asset Managers (MLAM), chapter 5, folded in alongside this
+file's existing AFML (chapters 1 to 3) material.
+- Added: trend-scanning labels as a peer method to fixed-horizon and triple-barrier labeling,
+  with the OLS-per-horizon, maximum-absolute-t-value selection rule, the purging note that the
+  label's span for gate 3 is the longest scanned window rather than the winning horizon, and
+  two caveats carried over from the source material (an undefined plotting variable in the
+  source's own diagnostic, and the non-finite-t-value-on-a-noiseless-trend failure mode).

@@ -141,9 +141,26 @@ def hrp(cov, corr):
 ## Reuse for trials and features
 - The same correlation distance plus a linkage gives a tree over candidate trials or features.
   Cutting it at a pre-fixed height to count effective independent clusters is this skill's own practical
-  rule. It is not a quoted book procedure: the book gives the tree
+  rule. It is not a procedure AFML itself states: AFML gives the tree
   construction, not a cut for counting trials.
-- Related: the book's weighted Kendall tau check of importance against PCA rank, and PCA
+- A related but mechanically different procedure is quoted in a second book, Lopez de Prado's
+  Machine Learning for Asset Managers (MLAM): its chapter 8 estimates an effective number of
+  trials for the deflated Sharpe ratio and the familywise error rate by running the Optimal
+  Number of Clusters algorithm (ONC, distance-metrics-and-clustering.md) on the trials'
+  correlation matrix and counting the resulting clusters. ONC is partitional (k-means plus a
+  silhouette-based quality score, with the number of clusters chosen by the algorithm itself),
+  not a hierarchical linkage cut at a pre-fixed height, so it is a different mechanism from
+  this skill's own rule above, aimed at the same general goal of discounting correlated
+  trials; see backtesting-and-overfitting.md for the full effective-trials procedure and a
+  worked numerical check. This skill's own fixed-height-cut rule is unchanged by that.
+- Also from MLAM: an optional, clearly labeled alternative correlation-distance input for this
+  file's own HRP sketch, using Kendall's tau instead of Pearson correlation, is in
+  distance-metrics-and-clustering.md; it is a documented option, not a change to the default
+  distance used above.
+- Also from MLAM chapter 7: nested clustered optimization (NCO), a second, complementary
+  ML-based portfolio construction method that also avoids inverting an ill-conditioned
+  covariance directly, is in nested-clustered-optimization.md.
+- Related within AFML: the book's weighted Kendall tau check of importance against PCA rank, and PCA
   orthogonalization, in purged-cv-and-importance.md.
 
 ## Revision 2026-11-14
@@ -173,3 +190,14 @@ text (the N(N+1)/2 sentence) and against our own sketches (HRP, rank, the three-
 
 Fix round 1 (2026-11-14, adversarial defects):
 - The cut-at-a-fixed-height count of effective trials or features is labelled as this skill's own practical rule, not a book procedure.
+
+## Revision 2027-01-01
+Source: Machine Learning for Asset Managers (MLAM), chapters 3, 4 and 7, folded in alongside
+this file's existing AFML (chapter 16) material.
+- Corrected: "not a quoted book procedure" is now scoped to AFML specifically, since MLAM
+  chapter 8 does quote a procedure for the same general goal (clustering correlated trials for
+  an effective count), built on a different mechanism (ONC, partitional) than this skill's own
+  fixed-height hierarchical-linkage cut. The cut itself is unchanged.
+- Added: cross-references to distance-metrics-and-clustering.md (ONC, the new distance
+  metrics, and the optional Kendall's-tau HRP-distance alternative) and
+  nested-clustered-optimization.md (NCO), both new reference files.

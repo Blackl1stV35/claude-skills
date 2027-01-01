@@ -19,6 +19,11 @@ its full-read digest (c15). Chapters 10 and 14 were outside that batch and are u
   trial Sharpe variance; the book defers their estimation to another paper. Above 0.95.
   Units of the trial variance must match the SR units.
 - Third law: report a result with all trials that produced it.
+- Estimating N and the trial Sharpe variance: a second book, Lopez de Prado's Machine Learning
+  for Asset Managers, gives a concrete way to estimate both inputs this section otherwise
+  leaves to the analyst, by clustering the trials with ONC and aggregating within clusters;
+  see backtesting-and-overfitting.md for the full procedure, Sidak's correction for the
+  familywise significance level, and a worked numerical check.
 
 ```python
 import numpy as np
@@ -155,6 +160,32 @@ Exercises worth doing (book 15.1 to 15.6):
   (1 - m^2)) over the unit steps between current and target (roots restored and checked
   against the book's 97, 95 and 112.3657 example).
 
+### Ensemble bet sizing (a second book's method)
+
+A second book, Lopez de Prado's Machine Learning for Asset Managers (MLAM), gives a bet-sizing
+rule for an ensemble of n independent binary classifiers voting on the same bet, building on
+the same expected-Sharpe-ratio sizing idea as the single-classifier z formula above [MLAM
+c5]: if each vote is correct with probability p, the fraction of votes in favor follows a
+Binomial(n, p) distribution, which the central limit theorem approximates as Gaussian for
+large n, or more precisely as a rescaled Student-t with n - 1 degrees of freedom for finite n
+via the de Moivre-Laplace relationship between the two [MLAM c5]:
+
+```
+formula_notation:
+p_hat = (1/n) * sum_{i=1}^{n} y_i
+t = (p_hat - 1/2) / sqrt(p_hat*(1-p_hat)/n)
+m = 2 * t_{n-1}(t) - 1
+```
+
+where y_i in {0, 1} is the i-th classifier's vote, p_hat is the fraction of the n votes in
+favor, t_{n-1} is the Student-t CDF with n - 1 degrees of freedom, t is that standardized
+vote-margin statistic, and m plays the same role
+the single-classifier size 2*Phi(z) - 1 plays above: a signed size in [-1, 1]. This is a peer
+method to the single-classifier binary z-formula, for the specific case where the size should
+reflect agreement across several independent votes rather than one classifier's own predicted
+probability. `[book-only]` -- the Binomial/Student-t ensemble sizing rule above is read from
+the text and not independently re-derived or re-run by a script in this skill.
+
 ## Per-claim rule
 Pair every Sharpe with T, skew, kurtosis, trial count N and the family-wise adjusted
 number. With monthly data T is small; say so.
@@ -177,3 +208,14 @@ Source: full-read digest c15 (chapter 15), checked against the book text and own
 - Added: strategy_risk sketch and exercises 15.1 to 15.6. Sketches were run with
   python -I -X utf8 (implied_p, strategy_risk, the existing PSR and DSR block) and all checks pass.
 - Unchanged: chapters 10 and 14 (outside the c15 batch).
+
+## Revision 2027-01-01
+
+Source: Machine Learning for Asset Managers (MLAM), chapter 5, folded in alongside this
+file's existing AFML (chapters 10, 14, 15) material.
+- Added: ensemble bet sizing for n independent classifier votes (the Student-t/de
+  Moivre-Laplace size m), as a peer method to the existing single-classifier binary z-formula.
+- Added: a pointer from the DSR section to backtesting-and-overfitting.md's new
+  ONC-based effective-number-of-trials and Sidak's-correction material, which gives a concrete
+  estimation procedure for N and the trial Sharpe variance that this section's own DSR formula
+  otherwise leaves to the analyst.

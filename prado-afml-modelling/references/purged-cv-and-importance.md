@@ -174,6 +174,43 @@ def weighted_nll(y, proba, classes, w):
   Run this control, or your own version with known informative, redundant and noise
   columns, before trusting any method on real data.
 
+### Clustered feature importance and alternative classifier scores (MLAM chapters 4 and 6)
+
+A second book, Lopez de Prado's Machine Learning for Asset Managers (MLAM), gives a way to
+extend MDI and MDA to collinear features directly, instead of relying on PCA orthogonalization
+alone: cluster the features first, then score whole clusters [MLAM c6].
+
+- Clustered feature importance (CFI): cluster the features with the Optimal Number of Clusters
+  algorithm (ONC, distance-metrics-and-clustering.md), either on their correlation matrix or
+  on a variation-of-information-based distance between them. Then compute clustered MDI as the
+  sum of each cluster's members' ordinary per-feature MDI, and clustered MDA by shuffling every
+  member of a cluster together (instead of one feature column at a time), and recording the
+  drop in score. Shuffling a whole cluster at once avoids crediting or debiting a collinear
+  substitute inside the same cluster for a feature's own effect, which plain MDA and MDI can
+  both get wrong when features inside a cluster substitute for each other [MLAM c6].
+- Optional residualization step: before clustering, a feature can be regressed on the features
+  already assigned to earlier (already-formed) clusters only, and replaced by the residual, so
+  that later clusters are scored net of what earlier clusters already explain. This makes the
+  cluster order matter and is an extra step on top of the two-step procedure above, not a
+  required part of it [MLAM c6]. `[book-only]` -- the residualization formula is read from the
+  text; this skill's own check below exercises plain CFI without it.
+- MLAM's own worked demonstration groups 40 synthetic features (a different mix from this
+  file's own 10-informative/10-redundant/20-noise synthetic control above) and reports that
+  ONC found six feature clusters correctly on that design; this is a book-reported result on a
+  design this skill has not independently rebuilt, so it is reported, not re-checked, here.
+  This skill's own ONC recovery numbers, on a different synthetic design, are in
+  distance-metrics-and-clustering.md.
+- Alternative classifier scores for MDA: instead of the negative log-loss or accuracy drop
+  that this file's own MDA section above uses, MLAM gives two further scoring functions for
+  permutation importance: NegAL (negative average likelihood, the mean log-probability the
+  classifier assigns to the true class) and PWA (probability-weighted accuracy, an accuracy
+  measure that weights each correct or incorrect call by the classifier's own confidence in it,
+  rather than counting every call equally) [MLAM c6]. Either can be substituted for log-loss or
+  accuracy inside the same purged-CV permutation-importance loop described above; which of the
+  four scores best fits a given downstream use (for instance, equal-size bets versus
+  confidence-sized bets) is a judgment call this file does not settle for either book's scoring
+  options.
+
 ## Tuning (chapter 9)
 
 - Tune with the same purged, embargoed splitter. Ordinary CV lets the search chase leaks.
@@ -289,3 +326,15 @@ Added:
 Fix round 2 (2026-11-14, adversarial defects):
 - OPS/c09, 9.2 and 9.3.1: the [1e-2, 1e2] log-uniform range is attributed to Exercise 9.2 (C and gamma, logUniform with a = 1E-2 and b = 1E2, 25 draws, negative log loss). Snippet 9.4's test range [1E-3, 1E3] is unchanged. The round 1 wording that this was my sketch's choice was wrong.
 - OPS/c09, 9.4: the non-meta scoring text now says the snippets use negative log loss and that accuracy is the standard, more intuitive score. Exercise 9.6 remains open.
+
+## Revision 2027-01-01
+
+Source: Machine Learning for Asset Managers (MLAM), chapters 4 and 6, folded in alongside
+this file's existing AFML (chapters 7 to 9) material.
+- Added: clustered feature importance (CFI), clustering features with ONC before computing
+  clustered MDI and clustered MDA, with the optional prior-clusters-only residualization step
+  flagged as book-only and not exercised by this skill's own check. MLAM's own 40-feature,
+  six-cluster demonstration is reported, not re-run (different design from this file's
+  existing synthetic control).
+- Added: NegAL and PWA as two further MDA scoring functions, alongside this file's existing
+  negative log-loss and accuracy options.

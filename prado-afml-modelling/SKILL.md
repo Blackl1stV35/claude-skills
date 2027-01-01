@@ -1,26 +1,44 @@
 ---
 name: prado-afml-modelling
-description: Use this skill for ANY financial or time-series machine learning modelling task where a result will be called valid, predictive or tradable. Triggers on labeling (triple barrier, meta-labeling, event sampling, CUSUM), cross-validation of time series (purging, embargo, leakage, overlapping labels), sample weights and bootstrap, fractional differentiation, feature importance (MDI, MDA, SFI), hyper-parameter tuning, backtesting (walk-forward, combinatorial purged CV, probability of backtest overfitting), overfitting, Sharpe deflation (PSR, DSR), multiple testing and selection bias, bet sizing, strategy risk, hierarchical risk parity, structural-break and entropy features, microstructure features. Use it before running a backtest, before reporting any Sharpe or accuracy, and whenever someone says a model, factor or signal "works". Distilled from Lopez de Prado, Advances in Financial Machine Learning, paraphrased in this skill's own wording, with a tested purged k-fold, uniqueness-weight and family-wise-null script.
+description: Use this skill for ANY financial or time-series machine learning modelling task where a result is called valid, predictive or tradable. Triggers on labeling (triple barrier, meta-labeling, trend-scanning, event sampling, CUSUM), time-series cross-validation (purging, embargo, leakage, overlapping labels), sample weights, bootstrap, fractional differentiation, feature importance (MDI, MDA, SFI, clustered), hyper-parameter tuning, backtesting (walk-forward, combinatorial purged CV, PBO), overfitting, Sharpe deflation (PSR, DSR), multiple testing, selection bias (Sidak's correction, effective number of trials), bet sizing, strategy risk, hierarchical risk parity, nested clustered optimization, optimal number of clusters, correlation denoising/detoning, structural-break/entropy/microstructure features. Use it before running a backtest, before reporting a Sharpe or accuracy, and whenever someone says a model, factor or signal "works". Paraphrased from Lopez de Prado's AFML and MLAM, with tested scripts.
 ---
 
 # Modelling financial data with López de Prado's discipline
 
-This skill is a decision procedure from raw data to a validated claim. It is a paraphrase of the book's method (in my own words). The core belief: finance data is short, noisy and heavily reused, so a flexible model will always find a pattern, and the work is to estimate how much of what you see is selection. Every step below exists to stop one named failure.
+This skill is a decision procedure from raw data to a validated claim. It is a paraphrase of two books' methods (in my own words): Advances in Financial Machine Learning (AFML), which this skill was originally built on, and a second book by the same author, Machine Learning for Asset Managers (MLAM), folded in where it adds genuinely new material rather than restating AFML. The core belief: finance data is short, noisy and heavily reused, so a flexible model will always find a pattern, and the work is to estimate how much of what you see is selection. Every step below exists to stop one named failure.
 
 Open a reference only when you reach that step. They are short.
 
+Legend used throughout the reference files: a bracketed chapter tag such as `[c16 ...]` or
+`[OPS/c11 ...]` marks AFML material; a tag such as `[MLAM c4]` marks material from the second
+book, MLAM. Within a reference file, `[script]` marks a claim checked by a script in this
+skill's own `scripts/` folder (the exact function is named alongside the tag); `[book-only]`
+marks a claim read from one of the two books and not independently re-derived or re-run here.
+"Own wording", "own check" or "own sketch" marks something this skill adds itself, not stated
+by either book.
+
 | Need | File |
 |---|---|
-| bars, point-in-time data, event sampling, triple barrier, meta-labels | references/data-and-labels.md |
+| bars, point-in-time data, event sampling, triple barrier, meta-labels, trend-scanning labels | references/data-and-labels.md |
 | overlapping labels, uniqueness, sequential bootstrap, class weights, fracdiff, bagging | references/weights-and-bootstrap.md |
-| purged CV, embargo, scoring, importance (MDI/MDA/SFI), tuning | references/purged-cv-and-importance.md |
-| backtests, CPCV, PBO, synthetic data, hygiene rules | references/backtesting-and-overfitting.md |
-| Sharpe, PSR, DSR, bet sizing, strategy risk, report statistics | references/statistics-and-sizing.md |
-| HRP, tree clustering, correlation and covariance conditioning | references/clustering-and-structure.md |
+| purged CV, embargo, scoring, importance (MDI/MDA/SFI, clustered feature importance, NegAL/PWA), tuning | references/purged-cv-and-importance.md |
+| backtests, CPCV, PBO, synthetic data, hygiene rules, precision/recall/theta, effective number of trials, Sidak's correction | references/backtesting-and-overfitting.md |
+| Sharpe, PSR, DSR, bet sizing (including ensemble bet sizing), strategy risk, report statistics | references/statistics-and-sizing.md |
+| HRP, tree clustering, correlation and covariance conditioning, pointers to NCO and the optional Kendall's-tau distance | references/clustering-and-structure.md |
+| Marcenko-Pastur denoising and detoning of a correlation matrix | references/denoising-and-detoning.md |
+| information-theoretic distance metrics (entropy, KL divergence, variation of information), optimal number of clusters (ONC), optional Kendall's-tau HRP distance | references/distance-metrics-and-clustering.md |
+| nested clustered optimization (NCO) | references/nested-clustered-optimization.md |
 | structural breaks, entropy, microstructure features, parallel compute | references/features-and-compute.md |
 | book map, front and back matter, exercises, listing status, bibliography problems | references/coverage-and-appendices.md |
 
 Script: `scripts/purged_kfold.py` (own implementation, numpy only): `purged_kfold`, `concurrency`, `avg_uniqueness`, `uniqueness_weights`, `circular_shift_max_null`. Test: `python -I -X utf8 scripts/purged_kfold.py` (also `test_purged_kfold.py`). Import it by path; it has no dependencies beyond numpy.
+
+Script: `scripts/mlam_cluster_denoise_nco.py` (own implementation, needs numpy, scipy and
+scikit-learn, unlike the numpy-only scripts above): Marcenko-Pastur denoising and detoning
+(`find_max_eval`, `denoised_corr_constant`, `denoised_corr_targeted`, `detone`), the Optimal
+Number of Clusters algorithm (`cluster_kmeans_base`, `cluster_kmeans_top`,
+`variation_of_information`), and nested clustered optimization (`opt_port`, `nco`). Test:
+`python -I -X utf8 scripts/mlam_cluster_denoise_nco.py` (also `test_mlam_cluster_denoise_nco.py`).
 
 ## Step 0. State the claim and the trial counter before touching data
 
@@ -86,6 +104,7 @@ The book's rule: a backtest is a sanity check, not a research tool. Research hap
 3. Orthogonalize with PCA first if features are collinear, then compare the label ranking to the label-free PCA ranking with a weighted Kendall tau. Agreement is only a weak heuristic: a variance ranking can agree with any importance that tracks the dominant directions, so it does not show out-of-sample validity.
 4. Validate the importance method on synthetic data with known informative, redundant and noise columns before trusting it on real data.
 5. Ask the research questions: important always or in regimes only; what switches it; does it hold across related instruments; which features rank high across the whole universe. Stack instruments when possible (stacked importance): more data, less outlier sensitivity, and no averaging step that can swap ranks.
+6. When features are collinear, clustering them first (clustered feature importance, purged-cv-and-importance.md) is an alternative to PCA orthogonalization for spreading credit fairly across substitutes.
 
 Gate 6: importances exist from at least two methods on purged folds, noise features rank below real ones in the synthetic check.
 
@@ -100,7 +119,7 @@ Gate 7: one pre-registered backtest design; paths, not a path; costs included.
 
 ## Step 8. Correct for selection, then claim
 
-1. Count effective independent trials N honestly and gather the variance of the trial Sharpe ratios.
+1. Count effective independent trials N honestly and gather the variance of the trial Sharpe ratios. Clustering the trials' correlation matrix with the Optimal Number of Clusters algorithm (distance-metrics-and-clustering.md) is one concrete way to get both, detailed in backtesting-and-overfitting.md; apply Sidak's correction (same file) for the familywise significance level at that N.
 2. Compute the deflated Sharpe ratio: probabilistic Sharpe against the expected maximum of N unskilled trials. Use non-annualized Sharpe, observed skew and raw kurtosis. Require above 0.95.
 3. If you hold a matrix of all trial P&L series, estimate the probability of backtest overfitting by combinatorially symmetric CV.
 4. For a best-of-N signal, run the family-wise max-null (script: `circular_shift_max_null`): shift returns circularly against the whole signal set and compare the best observed statistic to the null distribution of the best. This respects autocorrelation and cross-signal correlation.
@@ -150,4 +169,34 @@ If the task is small (one signal, one asset), still do: G0 log, G3 t1 column, G5
 
 ## Source and limits
 
-Everything here paraphrases the book chapters read from an authorized copy of the book. The text extraction lost almost all code listings (Snippet 5.3 survives in full, Snippet 20.7 flattened); the printed listing images are legible and are the source of truth where a reference file says they were checked and dropped formula signs in places; reference files flag the places where a formula was reconstructed. Numerical results quoted in references are the book's, not re-run, unless a reference says it was checked. The book's scikit-learn library citations carry no dates in the extracted text, so check each against the installed version. Table 1.1's X-mark columns were lost in the extraction and are not used (references/coverage-and-appendices.md). Figure content was not checked; the snippet bodies (95 listing images) and the printed-formula roots of chapters 12, 13, 14 and 19 were read, and the chapter 21 scope conflict and the chapter 22 cost multipliers are closed in references/coverage-and-appendices.md (sections 9 and 10). No code snippet is reconstructed; one script of this skill's own (c21_1.py) tests counting claims. Reference digests paraphrase verbatim spans of 12 or more words. The 0.01 T embargo figure is a rule of thumb that the book says often suffices, not a usual size. Not book methods, so not attributed to the book: the circular-shift family-wise null (Step 8, item 4) and the sealed hold-out practice (gate G9). The chapter map, corrections and open claims are in references/coverage-and-appendices.md.
+Everything here paraphrases the chapters of two books, both by the same author: Advances in
+Financial Machine Learning (AFML), read from an authorized copy, and Machine Learning for
+Asset Managers (MLAM), folded in afterward where it adds genuinely new material rather than
+restating AFML. Unless a reference file says otherwise, "the book" inside an AFML-tagged
+section (`[c..]`, `[OPS/c..]`) means AFML, and "MLAM" is named explicitly wherever the second
+book is the source, so the two are not conflated. About half of MLAM restates AFML material
+already covered here (for instance, MLAM's own Sharpe-ratio-statistics chapter matches the
+formulas already in statistics-and-sizing.md and backtesting-and-overfitting.md almost
+exactly); that restated half is deliberately not duplicated, and only MLAM's new material
+(denoising and detoning, the new distance metrics, the Optimal Number of Clusters algorithm,
+nested clustered optimization, clustered feature importance, trend-scanning labels, ensemble
+bet sizing, and the precision/recall/theta, effective-trials and Sidak's-correction material)
+was added as new reference content or new sections.
+
+For AFML: the text extraction lost almost all code listings (Snippet 5.3 survives in full, Snippet 20.7 flattened); the printed listing images are legible and are the source of truth where a reference file says they were checked and dropped formula signs in places; reference files flag the places where a formula was reconstructed. Numerical results quoted in references are the book's, not re-run, unless a reference says it was checked. The book's scikit-learn library citations carry no dates in the extracted text, so check each against the installed version. Table 1.1's X-mark columns were lost in the extraction and are not used (references/coverage-and-appendices.md). Figure content was not checked; the snippet bodies (95 listing images) and the printed-formula roots of chapters 12, 13, 14 and 19 were read, and the chapter 21 scope conflict and the chapter 22 cost multipliers are closed in references/coverage-and-appendices.md (sections 9 and 10). No code snippet is reconstructed; one script of this skill's own (c21_1.py) tests counting claims. Reference digests paraphrase verbatim spans of 12 or more words. The 0.01 T embargo figure is a rule of thumb that the book says often suffices, not a usual size.
+
+For MLAM: several of its own printed code listings carry known defects, noted where relevant
+rather than left as open questions: an RMSE figure in its chapter-2 denoising comparison reads
+correctly as about 5.56 percent, not 0.04 percent; a scatter-plot call in its chapter-5
+trend-scanning illustration uses an undefined plotting variable, fixed by reading the intended
+argument as the t-value series; its chapter-4 higher-level clustering function's own printed
+accept/reject comparison is biased toward accepting a re-split, detailed in
+distance-metrics-and-clustering.md; its chapter-8 Monte Carlo validation of the
+expected-maximum-Sharpe theorem states 10,000 simulations in prose but runs 1,000 in the
+printed code, and this skill follows the code's 1,000 wherever that experiment is referenced;
+and its chapter-7 NCO experiment's prose states fifty securities in ten blocks while its own
+code runs ten blocks of fifty securities each (500 securities), and this skill follows the
+code. MLAM's new reference files paraphrase everything except formulas, which are kept
+verbatim and marked as such.
+
+Not book methods, so not attributed to either book: the circular-shift family-wise null (Step 8, item 4) and the sealed hold-out practice (gate G9). The chapter map, corrections and open claims for AFML are in references/coverage-and-appendices.md.

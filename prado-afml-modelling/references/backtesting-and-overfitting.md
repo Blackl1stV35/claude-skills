@@ -134,6 +134,111 @@ def path_map(N, k):
 - Chapter 12: a momentum rule's walk-forward Sharpe against the reversed series; warm-up sensitivity of a mean-reverting rule; walk-forward against CV; the (N, k) design for 1000 paths from 100,000 forecasts; the referee case with CPCV at N = 100 and k = 2.
 - Chapter 13: exit levels under an O-U assumption; O-U fit and Sharpe heat map on E-mini dollar bars; the same for Treasury and crude futures, to test whether execution should be specialised; split-sample comparison of optimal rules; scaling to 100 liquid futures and recalibration frequency; parallelising the mesh with the chapter 20 engine.
 
+## Precision, recall and a base-rate view of false discoveries (a second book's framework)
+
+A second book, Lopez de Prado's Machine Learning for Asset Managers (MLAM), frames selection
+bias in terms of a prior base rate among tested strategies, rather than starting from the
+Sharpe-ratio distribution directly [MLAM c8]. Split the population of strategies actually
+tested into truly skilled (with population share s_T) and truly unskilled (share s_F), and
+let theta = s_T / s_F be the odds of testing a skilled strategy at all. If a test has power
+(1 - beta) of correctly flagging a skilled strategy and a significance level alpha of
+wrongly flagging an unskilled one, then by Bayes's rule the precision of a positive test
+result (the probability a flagged strategy really is skilled) is
+
+```
+formula_notation:
+precision = (1 - beta) * theta / ( (1 - beta) * theta + alpha )
+```
+
+A worked numerical illustration in the source material, with a low prior odds of finding a
+genuinely skilled strategy among everything actually tried, gives a false discovery rate (one
+minus precision) around 86 percent even at conventional power and significance levels: most
+positive results, under a realistic low base rate of real skill, are false discoveries, which
+is the same conclusion this file's own CSCV/PBO material and the expected-maximum-Sharpe
+material above reach by a different route (many trials, not a low base rate, driving false
+discoveries). Extending alpha and beta to their familywise versions under K trials gives
+alpha_K and beta_K, covered together with Sidak's correction below [MLAM c8].
+
+`[book-only]` -- the Bayes-rule precision formula and the roughly-86-percent false-discovery
+illustration above are read from the source material and not independently re-derived or
+re-run by a script in this skill.
+
+## Effective number of trials and familywise error rate (MLAM chapter 8)
+
+This section extends this file's existing deflated-Sharpe-ratio material (statistics-and-
+sizing.md) and expected-maximum-Sharpe material (above) with MLAM's own procedure for two of
+their required inputs: an honest count of effectively independent trials, and the variance of
+the trial Sharpe ratios, plus a correction for testing many trials at once [MLAM c8].
+
+### Estimating the effective number of trials with ONC
+
+Counting raw trials run overstates the effective number of independent tests whenever trials
+are correlated with each other, for instance because several candidate strategies share a
+common risk factor. MLAM's procedure: build a correlation matrix of the trials' own return
+series, cluster it with the Optimal Number of Clusters algorithm (ONC,
+distance-metrics-and-clustering.md), and use the resulting cluster count as the effective
+number of independent trials, E[K] [MLAM c8]. A real example in the source material applies
+this to 6,385 actual trials and reports an effective count of 4, illustrating how far the raw
+and effective trial counts can diverge when trials are heavily correlated. This is a related
+but mechanically different procedure from this skill's own hierarchical-linkage cut described
+in clustering-and-structure.md's "Reuse for trials and features" section; see that file for
+the distinction.
+
+### Variance across trials
+
+Given the cluster assignment above, MLAM aggregates the per-cluster Sharpe ratios with a
+minimum-variance combination within each cluster (rather than a simple average), and
+rescales for each cluster's own data frequency before computing the variance across clusters
+needed by the deflated Sharpe ratio formula in statistics-and-sizing.md, since different
+trials need not share a common annualization frequency [MLAM c8]. `[book-only]` -- the
+aggregation and rescaling formulas are read from the text and not independently re-derived by
+script here; the worked numerical example below exercises only the downstream deflated-
+Sharpe-ratio-style calculation, not this aggregation step itself.
+
+### Sidak's correction and familywise Type I and Type II errors
+
+Running K trials at a per-trial significance level alpha inflates the chance of at least one
+false positive across the family of trials to the familywise level
+
+```
+formula_notation:
+alpha_K = 1 - (1 - alpha)^K
+```
+
+Sidak's correction inverts this to find the per-trial alpha that keeps the familywise level at
+a chosen target [MLAM c8]:
+
+```
+formula_notation:
+alpha = 1 - (1 - alpha_K)^(1/K)
+```
+
+with the familiar Bonferroni approximation alpha ~= alpha_K / K valid for small alpha_K. The
+same familywise logic applies to Type II errors (missing a truly skilled strategy): if a
+single trial misses a truly skilled strategy with probability beta, the chance that K
+independent repeated trials on the same truly skilled strategy all miss it is beta_K = beta^K,
+which falls quickly as K grows, the mirror image of alpha_K rising quickly as K grows [MLAM
+c8].
+
+### Worked numerical example (the source material's own, reproduced here)
+
+For an observed non-annualized Sharpe ratio sr = 1.25 / sqrt(250), with sample skew -3, raw
+kurtosis 10, T = 1,250 observations, and an effective trial count E[K] = 10, the deflated-
+Sharpe-ratio-style z-statistic against a single-trial null (statistics-and-sizing.md's own z
+formula), the single-trial significance level, the familywise significance level, what that
+familywise level would be if returns were wrongly assumed Gaussian (skew 0, kurtosis 3), and
+the Type II analogues against a benchmark Sharpe of 1 / sqrt(250), all reproduce in a closed-
+form calculation, independent of any Monte Carlo simulation [MLAM c8]: z about 2.4978, alpha
+(K = 1) about 0.0062, alpha_K (E[K] = 10) about 0.0608, alpha_K under the wrongly-Gaussian
+assumption about 0.0261 (about 2.3 times smaller than the correct, fat-tailed-adjusted value,
+understating the true familywise risk of a false positive), theta about 1.9982, beta about
+0.6913, and beta_K about 0.0249. `[script]` -- `scripts/mlam_cluster_denoise_nco.py`,
+`_test_ch8_effective_trials_example`, reproduces all six figures from their closed-form
+inputs to within the stated tolerances on one run (`python -I -X utf8
+scripts/mlam_cluster_denoise_nco.py`). As a closed-form check of already-published inputs and
+formulas, not a Monte Carlo draw, this reproduction is exact up to floating-point rounding of
+the intermediate quantities, not subject to seed variation.
+
 ## Trial reporting and statistics (chapter 14, and chapter 10)
 
 - Deflated and probabilistic Sharpe ratios, runs and drawdown, implementation shortfall, classification scores and bet sizing are in statistics-and-sizing.md. The trial log in this file is what those statistics need as input.
@@ -170,3 +275,16 @@ Fix round 1 (2026-11-14, adversarial defects):
 Fix round 2 (2026-11-14, adversarial defects):
 - OPS/c13, 13.6.1 and the Figures 13.1 to 13.25 captions: the book's sentence that performance shows no consistent pattern, indicating that there is no optimal trading rule, is restored beside the O-U conjecture. The round 1 correction that called the earlier wording wrong is withdrawn.
 - OPS/c13, 13.5: the book sets sigma = 1 without loss of generality and gives no reason. The scale-invariance argument is this file's own, and the file now says so.
+
+## Revision 2027-01-01
+
+Source: Machine Learning for Asset Managers (MLAM), chapter 8, folded in alongside this
+file's existing AFML (chapters 8, 11 to 13) material.
+- Added: the precision/recall/theta base-rate framework for false discoveries, as a
+  complementary view to this file's existing CSCV/PBO and expected-maximum-Sharpe material.
+- Added: the ONC-based effective-number-of-trials procedure (cross-referencing
+  distance-metrics-and-clustering.md and clustering-and-structure.md for the mechanism
+  distinction against this skill's own hierarchical-linkage cut), the per-cluster
+  variance-across-trials aggregation (flagged book-only), Sidak's correction, and the
+  familywise Type I/Type II error formulas, with a worked numerical example reproduced in
+  closed form in `scripts/mlam_cluster_denoise_nco.py` (`_test_ch8_effective_trials_example`).
