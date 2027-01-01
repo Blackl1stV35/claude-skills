@@ -1,11 +1,15 @@
 # claude-skills
 
-A small storage of [Claude Code](https://claude.com/claude-code) skills. Each top-level folder is a self-contained skill: copy it into `~/.claude/skills/` and Claude Code picks it up automatically from its `SKILL.md` frontmatter.
+An ongoing storage of [Claude Code](https://claude.com/claude-code) skills, added to over time. Each top-level folder is a self-contained skill: copy it into `~/.claude/skills/` and Claude Code picks it up automatically from its `SKILL.md` frontmatter. No connection between the skills is assumed — this is a shelf, not a suite.
+
+## Skills
 
 | Skill | What it's for | Status |
 |---|---|---|
 | [`prado-afml-modelling/`](prado-afml-modelling) | Disciplined financial/time-series ML modelling — triple-barrier labeling, purged/embargoed cross-validation, backtest-overfitting controls (CPCV, PSR/DSR), bet sizing, hierarchical risk parity. Distilled from Marcos López de Prado, *Advances in Financial Machine Learning*. | Ready |
 | `stochastic-calculus-shreve/` | Derivatives-pricing theory — risk-neutral pricing, Itô calculus, Black-Scholes-Merton, exotic/American options, term-structure models. Distilled from Steven Shreve, *Stochastic Calculus for Finance II*. | In progress |
+
+More skills get added as new rows here, with no fixed theme.
 
 ## Using a skill
 
@@ -13,8 +17,12 @@ A small storage of [Claude Code](https://claude.com/claude-code) skills. Each to
 cp -r <skill-folder> ~/.claude/skills/
 ```
 
+## Adding a skill to this storage
+
+Any self-contained Claude Code skill folder (a `SKILL.md` plus whatever references/scripts it needs) can be dropped in as a new top-level folder and added as a row above — no other change to this repo's structure required.
+
 ## Source and license
 
-Each skill folder paraphrases ideas from its cited book in its own wording; it does not reproduce the book's text. See that skill's own `SKILL.md` (its closing "Source and limits" section) for exactly what was read, what was paraphrased, and what's original to the skill rather than a claim from the book.
+Where a skill is distilled from a book, it paraphrases the book's ideas in its own wording and does not reproduce its text; see that skill's own `SKILL.md` (its closing "Source and limits" section) for exactly what was read, what was paraphrased, and what's original to the skill rather than a claim from the source.
 
-MIT license for this repository's own content — see [LICENSE](LICENSE). The cited books remain under their own copyright.
+MIT license for this repository's own content — see [LICENSE](LICENSE). Any cited third-party source remains under its own copyright.
