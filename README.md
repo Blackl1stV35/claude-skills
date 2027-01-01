@@ -1,30 +1,20 @@
-# prado-afml-modelling
+# claude-skills
 
-A [Claude Code](https://claude.com/claude-code) skill for disciplined financial and time-series machine-learning modelling: triple-barrier labeling, meta-labeling, purged/embargoed cross-validation, sample uniqueness and sequential bootstrap, fractional differentiation, feature importance (MDI/MDA/SFI), backtest overfitting controls (CPCV, PSR/DSR), multiple-testing and selection-bias guards, bet sizing, hierarchical risk parity, and structural-break/entropy/microstructure features.
+A small storage of [Claude Code](https://claude.com/claude-code) skills. Each top-level folder is a self-contained skill: copy it into `~/.claude/skills/` and Claude Code picks it up automatically from its `SKILL.md` frontmatter.
 
-It is meant to be loaded before running a backtest, before reporting a Sharpe ratio or accuracy figure, or whenever a model, factor or signal is about to be called "working."
+| Skill | What it's for | Status |
+|---|---|---|
+| [`prado-afml-modelling/`](prado-afml-modelling) | Disciplined financial/time-series ML modelling — triple-barrier labeling, purged/embargoed cross-validation, backtest-overfitting controls (CPCV, PSR/DSR), bet sizing, hierarchical risk parity. Distilled from Marcos López de Prado, *Advances in Financial Machine Learning*. | Ready |
+| `stochastic-calculus-shreve/` | Derivatives-pricing theory — risk-neutral pricing, Itô calculus, Black-Scholes-Merton, exotic/American options, term-structure models. Distilled from Steven Shreve, *Stochastic Calculus for Finance II*. | In progress |
 
-## Source
-
-Distilled from Marcos López de Prado, *Advances in Financial Machine Learning* (Wiley, 2018), paraphrased in this skill's own wording. It is not a reproduction of the book's text. See the "Source and limits" section at the end of [SKILL.md](SKILL.md) for exactly what was read, what was paraphrased, and what in here is this skill's own addition rather than a claim from the book (for example the purged k-fold implementation and family-wise null-testing script are original code written for this skill, not transcribed from the book).
-
-## Contents
-
-- [`SKILL.md`](SKILL.md) — the procedure itself: a lookup table routing to topic references, numbered steps with gate checks, failure patterns, and a quick-procedure path for small tasks.
-- [`references/`](references) — topic-organized notes (labeling, weights/bootstrap, purged CV/importance, backtesting/overfitting, statistics/sizing, clustering/structure, features/compute, and a book coverage map).
-- [`reference_engines/`](reference_engines) and [`scripts/`](scripts) — runnable reference implementations, including a tested purged k-fold cross-validator.
-- [`evals/`](evals) — an eval harness used while building this skill's reference digests.
-
-## Using this skill
-
-Copy this directory into your Claude Code skills folder, for example:
+## Using a skill
 
 ```
-cp -r prado-afml-modelling ~/.claude/skills/
+cp -r <skill-folder> ~/.claude/skills/
 ```
 
-Claude Code picks up `SKILL.md`'s frontmatter automatically and loads the skill when a task matches its trigger conditions.
+## Source and license
 
-## License
+Each skill folder paraphrases ideas from its cited book in its own wording; it does not reproduce the book's text. See that skill's own `SKILL.md` (its closing "Source and limits" section) for exactly what was read, what was paraphrased, and what's original to the skill rather than a claim from the book.
 
-MIT — see [LICENSE](LICENSE). The skill's prose is this repository's own paraphrase of ideas from the cited book; the book itself remains under its own copyright.
+MIT license for this repository's own content — see [LICENSE](LICENSE). The cited books remain under their own copyright.
